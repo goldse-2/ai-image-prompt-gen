@@ -10,8 +10,11 @@
 <body>
     <div class="container">
         <header class="header">
-            <h1>作图需求提交</h1>
-            <p>选择类型，上传表格，一键发送到钉钉</p>
+            <div>
+                <h1>作图需求提交</h1>
+                <p>选择类型，上传表格，一键发送到钉钉</p>
+            </div>
+            <a href="admin.html" class="admin-entry">管理台 →</a>
         </header>
 
         <main class="main">
@@ -51,6 +54,16 @@
                     <label class="label">备注 <span class="optional">（可选）</span></label>
                     <textarea id="remarks" class="textarea" placeholder="补充说明"></textarea>
                 </div>
+
+                <label class="urgent-row" id="urgentRow">
+                    <span class="urgent-icon">🔴</span>
+                    <span class="urgent-label">加急任务</span>
+                    <span class="toggle">
+                        <input type="checkbox" id="urgentCheck">
+                        <span class="toggle-track"><span class="toggle-thumb"></span></span>
+                    </span>
+                    <span id="urgentDesc" class="urgent-desc">关闭</span>
+                </label>
 
                 <button id="submitBtn" class="btn-submit" disabled>提交到钉钉</button>
                 <div id="status" class="status"></div>

@@ -13,12 +13,35 @@ export async function onRequestPost(context) {
         return Response.json({ ok: false, error: 'Invalid JSON' }, { status: 400 });
     }
 
-    const { taskType, remarks, data } = body;
+    const { taskType, remarks, urgent, data } = body;
     if (!taskType || !data) {
         return Response.json({ ok: false, error: 'Missing required fields' }, { status: 400 });
     }
 
-    const message = buildMarkdown(taskType, remarks, data);
+    const submissionId = crypto.randomUUID();
+    const timestamp = Date.now();
+
+    const submission = {
+        id: submissionId,
+        taskType,
+        remarks: remarks || '',
+        urgent: urgent || false,
+        data,
+        timestamp,
+        createdAt: new Date(timestamp).toISOString()
+    };
+
+    if (env.SUBMISSIONS) {
+        try {
+            await env.SUBMISSIONS.put(submissionId, JSON.stringify(submission), {
+                metadata: { taskType, urgent: urgent ? 'yes' : 'no', timestamp }
+            });
+        } catch (err) {
+            console.error('KV storage failed:', err);
+        }
+    }
+
+    const message = buildMarkdown(taskType, remarks, urgent, data);
 
     const dtRes = await fetch(webhookUrl, {
         method: 'POST',
@@ -35,18 +58,19 @@ export async function onRequestPost(context) {
     const dtJson = await dtRes.json();
 
     if (dtJson.errcode === 0) {
-        return Response.json({ ok: true });
+        return Response.json({ ok: true, id: submissionId });
     } else {
         return Response.json({ ok: false, error: dtJson.errmsg || 'DingTalk error' }, { status: 502 });
     }
 }
 
-function buildMarkdown(taskType, remarks, data) {
+function buildMarkdown(taskType, remarks, urgent, data) {
     const info = data.basicInfo;
     const lines = [];
 
-    lines.push(`## 📋 作图需求`);
+    lines.push(`## 📋 作图需求${urgent ? ' 🔴加急' : ''}`);
     lines.push(`**类型：** ${taskType}　**产品：** ${info['型号'] || '-'}　**交表：** ${info['交表时间'] || '-'}`);
+    if (urgent) lines.push(`> ⚠️ **加急任务，优先处理**`);
     lines.push('');
 
     if (info['整体要求']) lines.push(`> ${info['整体要求']}`);
@@ -62,18 +86,14 @@ function buildMarkdown(taskType, remarks, data) {
 
     if (mainImages.length) {
         lines.push('#### 主图');
-        for (const img of mainImages) {
-            lines.push(formatImage(img));
-        }
+        for (const img of mainImages) lines.push(formatImage(img));
     }
 
     if (otherImages.length) {
         const sections = [...new Set(otherImages.map(i => i.区域))];
         for (const sec of sections) {
             lines.push(`#### ${sec}`);
-            for (const img of otherImages.filter(i => i.区域 === sec)) {
-                lines.push(formatImage(img));
-            }
+            for (const img of otherImages.filter(i => i.区域 === sec)) lines.push(formatImage(img));
         }
     }
 

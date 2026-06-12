@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理台 - 作图需求</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="admin-header">
+            <div>
+                <h1>作图需求管理台</h1>
+                <p>查看所有提交的需求记录</p>
+            </div>
+            <a href="index.html" class="back-link">← 返回提交</a>
+        </header>
+
+        <div class="stats-row" id="stats"></div>
+
+        <div class="filter-bar">
+            <select id="filterSelect" class="filter-select">
+                <option value="all">全部需求</option>
+                <option value="urgent">仅加急</option>
+            </select>
+        </div>
+
+        <div id="loadingState" class="admin-loading">加载中...</div>
+        <div id="emptyState" class="empty-state" hidden>
+            <div style="font-size:2.5rem">📭</div>
+            <p>暂无提交记录</p>
+        </div>
+
+        <div id="submissionsList" class="submissions-list"></div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>
