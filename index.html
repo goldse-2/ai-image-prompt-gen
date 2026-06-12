@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>作图需求提交</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>作图需求提交</h1>
+            <p>选择类型，上传表格，一键发送到钉钉</p>
+        </header>
+
+        <main class="main">
+            <div class="form-section">
+                <div class="field">
+                    <label class="label">任务类型</label>
+                    <select id="taskType" class="select">
+                        <option value="">请选择任务类型</option>
+                        <option value="主图制作">主图制作</option>
+                        <option value="主图修改">主图修改</option>
+                        <option value="A+图片制作">A+ 图片制作</option>
+                        <option value="A+图片修改">A+ 图片修改</option>
+                        <option value="视频制作">视频制作</option>
+                        <option value="视频修改">视频修改</option>
+                        <option value="图片优化">图片优化</option>
+                    </select>
+                </div>
+
+                <div class="field">
+                    <label class="label">需求表格</label>
+                    <div class="upload" id="uploadZone">
+                        <input type="file" id="fileInput" accept=".xlsx,.xls" hidden>
+                        <div id="uploadEmpty" class="upload-empty">
+                            <div class="upload-icon">📄</div>
+                            <div class="upload-text">点击或拖拽 Excel 文件</div>
+                            <div class="upload-hint">.xlsx · .xls</div>
+                        </div>
+                        <div id="uploadFilled" class="upload-filled" hidden>
+                            <span class="upload-check">✓</span>
+                            <span id="fileName" class="upload-name"></span>
+                            <button id="clearFile" class="upload-clear" type="button">×</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label class="label">备注 <span class="optional">（可选）</span></label>
+                    <textarea id="remarks" class="textarea" placeholder="补充说明"></textarea>
+                </div>
+
+                <button id="submitBtn" class="btn-submit" disabled>提交到钉钉</button>
+                <div id="status" class="status"></div>
+            </div>
+
+            <div class="preview-section">
+                <div id="previewEmpty" class="preview-empty">
+                    <div class="preview-icon">📊</div>
+                    <div class="preview-text">上传文件后显示解析结果</div>
+                </div>
+                <div id="previewContent" class="preview-content" hidden>
+                    <div class="preview-header">
+                        <span class="preview-title">解析预览</span>
+                        <span id="previewBadge" class="preview-badge"></span>
+                    </div>
+                    <div id="previewBasic" class="preview-chips"></div>
+                    <div id="previewImages" class="preview-images"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
